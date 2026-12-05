@@ -767,6 +767,7 @@ class TableController {
 
   render(data: Table) {
     this.data = data
+    const uniqueGroups = data.unique_field_lists || []
 
     const newFieldSet = new Set<string>()
     data.field_list.forEach(field => newFieldSet.add(field.name))
@@ -802,6 +803,16 @@ class TableController {
             `<img title="unique" class="icon" src="/icons/snow-outline.svg">`,
           )
         }
+
+        uniqueGroups.forEach((fields, index) => {
+          if (!fields.includes(name)) return
+          const label = `UQ-${index + 1}`
+          const title = `unique (${fields.join(', ')})`
+          tags.push(`<span title="${title}">${label}</span>`)
+          icons.push(
+            `<img title="${title}" class="icon" src="/icons/snow-outline.svg">`,
+          )
+        })
 
         const mode =
           navigator.userAgent.includes('Mac OS') ||
