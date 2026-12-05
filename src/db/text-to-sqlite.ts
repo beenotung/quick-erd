@@ -53,6 +53,11 @@ create table if not exists ${table.name} (`
 , updated_at text null`
     }
 
+    for (let fields of table.unique_field_lists || []) {
+      up += /* sql */ `
+, unique (${fields.map(wrapSqliteName).join(', ')})`
+    }
+
     up += /* sql */ `
 );
 `

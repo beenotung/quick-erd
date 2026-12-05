@@ -57,4 +57,16 @@ role text default "guest"
     expect(up).to.contains('`score` integer not null default 0')
     expect(up).to.contains('`role` text not null default "guest"')
   })
+
+  it('should support composite unique key', () => {
+    const text = `
+membership
+----
+user_id integer
+team_id integer
+unique(user_id, team_id)
+`
+    const up = textToSqlite(text).up
+    expect(up).to.contains('unique (`user_id`, `team_id`)')
+  })
 })
