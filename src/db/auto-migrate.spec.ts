@@ -1148,6 +1148,84 @@ describe('auto-migrate TestSuit', () => {
     })
   })
 
+  context('sqlite type aliases', () => {
+    function field(
+      partial: Partial<Field> & Pick<Field, 'name' | 'type'>,
+    ): Field {
+      return {
+        is_primary_key: false,
+        is_null: false,
+        is_unique: false,
+        is_index: false,
+        is_unsigned: false,
+        is_zerofill: false,
+        default_value: undefined,
+        references: undefined,
+        collate: undefined,
+        ...partial,
+      }
+    }
+
+    function migrate(options: { existingType: string; parsedType: string }) {
+      return generateAutoMigrate({
+        db_client: 'better-sqlite3',
+        existing_table_list: [
+          {
+            name: 'post',
+            field_list: [field({ name: 'meta', type: options.existingType })],
+            unique_field_lists: [],
+            index_field_lists: [],
+          },
+        ],
+        parsed_table_list: [
+          {
+            name: 'post',
+            field_list: [field({ name: 'meta', type: options.parsedType })],
+            unique_field_lists: [],
+            index_field_lists: [],
+          },
+        ],
+        detect_rename: false,
+      })
+    }
+
+    it('should not distinct json and text', () => {
+      const pairs = [
+        { existingType: 'json', parsedType: 'text' },
+        { existingType: 'text', parsedType: 'json' },
+      ]
+      for (const pair of pairs) {
+        const { up_lines, down_lines } = migrate(pair)
+        expect(up_lines).to.have.lengthOf(0)
+        expect(down_lines).to.have.lengthOf(0)
+      }
+    })
+
+    it('should still distinct json and text for postgres', () => {
+      const { up_lines } = generateAutoMigrate({
+        db_client: 'pg',
+        existing_table_list: [
+          {
+            name: 'post',
+            field_list: [field({ name: 'meta', type: 'json' })],
+            unique_field_lists: [],
+            index_field_lists: [],
+          },
+        ],
+        parsed_table_list: [
+          {
+            name: 'post',
+            field_list: [field({ name: 'meta', type: 'text' })],
+            unique_field_lists: [],
+            index_field_lists: [],
+          },
+        ],
+        detect_rename: false,
+      })
+      expect(up_lines).to.have.lengthOf(1)
+    })
+  })
+
   context('composite unique/index keys', () => {
     it('should drop removed composite unique in up and restore in down', () => {
       const existing_table_list: Table[] = [

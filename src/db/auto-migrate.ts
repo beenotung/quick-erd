@@ -535,6 +535,17 @@ export function generateAutoMigrate(options: {
       }
 
       // avoid non-effective migration
+      // don't distinct json and text
+      // sqlite stores json as text, only the declared type name differs
+      if (
+        is_sqlite &&
+        ((field.type === 'json' && existing_field.type === 'text') ||
+          (field.type === 'text' && existing_field.type === 'json'))
+      ) {
+        field.type = existing_field.type
+      }
+
+      // avoid non-effective migration
       // don't distinct enum values ordering
       if (
         field.type.match(/^enum/i) &&
