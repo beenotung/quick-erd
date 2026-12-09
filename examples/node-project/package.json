@@ -32,10 +32,5 @@
     "psql-shell": "^1.4.0",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "better-sqlite3"
-    ]
   }
 }
