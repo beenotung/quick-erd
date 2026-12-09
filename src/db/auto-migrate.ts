@@ -1,3 +1,4 @@
+import { execSync } from 'child_process'
 import { closest } from 'fastest-levenshtein'
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'fs'
 import { Knex as KnexType } from 'knex'
@@ -31,6 +32,7 @@ import { scanMssqlTableSchema } from './mssql-to-text'
 import { parseEnumValues } from '../core/enum'
 import { isInternalTable } from '../core/table'
 import { isRootDir } from '../utils/fs'
+import { formatError } from '../utils/error'
 
 export function detectSrcDir() {
   for (const dir of ['src', 'server']) {
@@ -79,23 +81,37 @@ export function setupTypescript() {
   setupTsConfigFile()
 }
 
-export function setupPnpm() {
-  let file = 'package.json'
-  let text = readFileSync(file).toString()
-  let pkg: PackageJSON = JSON.parse(text)
-  pkg.pnpm ||= {}
-  pkg.pnpm.onlyBuiltDependencies ||= []
-  let deps = ['better-sqlite3', 'esbuild']
-  let changed = false
-  for (let dep of deps) {
-    if (text.includes(dep) && !pkg.pnpm.onlyBuiltDependencies.includes(dep)) {
-      pkg.pnpm.onlyBuiltDependencies.push(dep)
-      changed = true
-    }
+function hasPnpm() {
+  if (!existsSync('pnpm-lock.yaml')) return false
+  try {
+    let version = execSync('pnpm --version').toString().trim()
+    let major = +version.split('.')[0]
+    return major >= 12
+  } catch (error) {
+    // e.g. pnpm not installed
+    return false
   }
-  if (changed) {
-    text = JSON.stringify(pkg, null, 2)
-    writeSrcFile(file, text)
+}
+
+export function setupPnpm() {
+  if (!hasPnpm()) return
+
+  let deps = ['better-sqlite3', 'esbuild']
+
+  let pkg = readPackageJSON('package.json')
+  deps = deps.filter(
+    dep =>
+      (pkg.dependencies && dep in pkg.dependencies) ||
+      (pkg.devDependencies && dep in pkg.devDependencies),
+  )
+
+  if (deps.length === 0) return
+
+  try {
+    execSync('pnpm approve-builds ' + deps.join(' '), { stdio: 'ignore' })
+  } catch (error) {
+    // non fatal error, log it and continue
+    console.error('Failed to setup pnpm builds:', formatError(error))
   }
 }
 
