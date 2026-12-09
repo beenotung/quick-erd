@@ -13,11 +13,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "better-sqlite3": "^13.0.3",
+    "better-sqlite3": "^13.2.0",
     "better-sqlite3-proxy": "^2.11.6",
     "better-sqlite3-schema": "^3.1.11",
     "knex": "^3.3.0",
-    "mysql2": "^3.24.5",
+    "mysql2": "^3.26.1",
     "pg": "^8.23.1",
     "populate-env": "^2.6.1",
     "quick-erd": "link:../..",
@@ -26,7 +26,7 @@
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
     "@types/integer": "^4.0.3",
-    "@types/node": "^24.19.1",
+    "@types/node": "^24.19.4",
     "gen-env": "^1.0.1",
     "npm-run-all": "^4.1.5",
     "psql-shell": "^1.4.0",
